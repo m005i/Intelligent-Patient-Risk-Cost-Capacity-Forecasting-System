@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+google-cloud-bigquery
+google-cloud-bigquery-storage
+pandas
+pyarrow
+python-dotenv
+pydantic
+pydantic-settings
+db-dtypes

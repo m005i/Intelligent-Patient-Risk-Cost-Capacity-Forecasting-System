@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Healthcare POC</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="brand">
+                <div class="logo-icon"></div>
+                <h1>HealthAI</h1>
+            </div>
+            <ul class="nav-links">
+                <li class="active" onclick="switchTab('upload')">
+                    <span class="icon">📁</span> Data Ingestion
+                </li>
+                <li onclick="switchTab('training')">
+                    <span class="icon">⚙️</span> Model Training
+                </li>
+                <li onclick="switchTab('prediction')">
+                    <span class="icon">🔮</span> Prediction
+                </li>
+                <li onclick="switchTab('forecasting')">
+                    <span class="icon">📈</span> Capacity Forecast
+                </li>
+                <li onclick="switchTab('explainability')">
+                    <span class="icon">🔍</span> Explainability
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="breadcrumbs">Dashboard / <span id="current-page">Data Ingestion</span></div>
+                <div class="user-profile">
+                    <span class="status-indicator"></span> Connected to BigQuery
+                </div>
+            </header>
+
+            <div id="notification-area"></div>
+
+            <!-- TAB: Data Ingestion -->
+            <section id="upload-tab" class="tab-content active">
+                <div class="section-header">
+                    <h2>Upload Data</h2>
+                    <p>Ingest historical CSV data to train your BigQuery ML models.</p>
+                </div>
+                
+                <div class="upload-grid">
+                    <!-- Card 1: Patient Clinical -->
+                    <div class="upload-card">
+                        <div class="card-icon clinical"></div>
+                        <h3>Clinical Data</h3>
+                        <p>Patient demographics & vitals for Risk Model.</p>
+                        <input type="file" id="file-clinical" accept=".csv" hidden>
+                        <button class="btn primary" onclick="document.getElementById('file-clinical').click()">Select File</button>
+                        <button class="btn secondary" onclick="uploadFile('file-clinical', 'patient-clinical')">Upload</button>
+                    </div>
+
+                    <!-- Card 2: Readmission -->
+                    <div class="upload-card">
+                        <div class="card-icon readmission"></div>
+                        <h3>Readmission History</h3>
+                        <p>Historical visits for Logistic Regression.</p>
+                        <input type="file" id="file-readmission" accept=".csv" hidden>
+                        <button class="btn primary" onclick="document.getElementById('file-readmission').click()">Select File</button>
+                        <button class="btn secondary" onclick="uploadFile('file-readmission', 'readmission')">Upload</button>
+                    </div>
+
+                    <!-- Card 3: Cost -->
+                    <div class="upload-card">
+                        <div class="card-icon cost"></div>
+                        <h3>Cost History</h3>
+                        <p>Treatment costs for Boosted Tree.</p>
+                        <input type="file" id="file-cost" accept=".csv" hidden>
+                        <button class="btn primary" onclick="document.getElementById('file-cost').click()">Select File</button>
+                        <button class="btn secondary" onclick="uploadFile('file-cost', 'cost')">Upload</button>
+                    </div>
+
+                    <!-- Card 4: Census -->
+                    <div class="upload-card">
+                        <div class="card-icon census"></div>
+                        <h3>Census History</h3>
+                        <p>Bed occupancy for ARIMA Forecasting.</p>
+                        <input type="file" id="file-census" accept=".csv" hidden>
+                        <button class="btn primary" onclick="document.getElementById('file-census').click()">Select File</button>
+                        <button class="btn secondary" onclick="uploadFile('file-census', 'census')">Upload</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Training -->
+            <section id="training-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Model Training</h2>
+                    <p>Trigger BQML training jobs directly from here.</p>
+                </div>
+                <div class="action-grid">
+                    <div class="action-card">
+                        <h3>Disease Risk Model</h3>
+                        <p>AutoML Classifier</p>
+                        <button class="btn action" onclick="triggerTrain('disease-risk')">Train Model</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Readmission Model</h3>
+                        <p>Logistic Regression</p>
+                        <button class="btn action" onclick="triggerTrain('readmission')">Train Model</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Cost Model</h3>
+                        <p>Boosted Tree Regressor</p>
+                        <button class="btn action" onclick="triggerTrain('cost')">Train Model</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Capacity Forecast</h3>
+                        <p>ARIMA Plus</p>
+                        <button class="btn action" onclick="triggerTrain('capacity')">Train Model</button>
+                    </div>
+                </div>
+                <div id="training-log" class="console-log"></div>
+            </section>
+
+            <!-- TAB: Prediction -->
+            <section id="prediction-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Run Predictions</h2>
+                    <p>Enter a Patient ID to get real-time inference.</p>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="patient-id-input" placeholder="Enter Patient ID (e.g., P000123)">
+                    <button class="btn primary" onclick="runAllPredictions()">Run Analysis</button>
+                </div>
+                
+                <div class="results-grid" id="prediction-results">
+                    <!-- Results will be injected here -->
+                </div>
+            </section>
+
+            <!-- TAB: Forecasting -->
+            <section id="forecasting-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Bed Capacity Forecast</h2>
+                    <p>30-Day Outlook generated by ARIMA model.</p>
+                    <button class="btn primary" onclick="getForecast()">Update Forecast</button>
+                </div>
+                <div class="chart-container">
+                    <!-- Simple visualization placeholder or list -->
+                    <div id="forecast-results" class="data-table-container"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Explainability -->
+            <section id="explainability-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Model Explainability</h2>
+                    <p>Understand why models make specific predictions.</p>
+                </div>
+                <div class="action-row">
+                    <button class="btn secondary" onclick="getExplanation('readmission')">Explain Readmission</button>
+                    <button class="btn secondary" onclick="getExplanation('cost')">Explain Cost</button>
+                </div>
+                <div id="explanation-results" class="json-viewer"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
